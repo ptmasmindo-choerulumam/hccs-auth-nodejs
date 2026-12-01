@@ -1,0 +1,10 @@
+{
+  "name": "@awakmas/hccs-auth-nodejs",
+  "version": "0.1.0",
+  "description": "HCCS credential middleware for Node.js",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test ./test/**/*.test.js"
+  },
+  "license": "MIT"
+}
