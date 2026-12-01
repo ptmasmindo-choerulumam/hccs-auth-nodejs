@@ -8,9 +8,9 @@ function createHccsCredentialMiddleware(config = {}) {
       process.env.HCCS_HAS_ACCESS_URL ||
       hccsMeURL.replace(/\/auth\/me\/?$/, "/auth/has-access-to-page")
   ).trim();
-  const pageName = String(config.pageName || process.env.HCCS_PAGE_NAME || process.env.HCCS_APP_NAME || "").trim();
+  const pageName = String(process.env.HCCS_PAGE_NAME || "").trim();
   if (!pageName) {
-    throw new Error("pageName or appName is required via config/pageName or env HCCS_PAGE_NAME/HCCS_APP_NAME");
+    throw new Error("HCCS_PAGE_NAME is required in environment (.env)");
   }
 
   const timeoutMs = Number(config.timeoutMs || 10000);

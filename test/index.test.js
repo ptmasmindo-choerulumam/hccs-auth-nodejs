@@ -25,15 +25,13 @@ test("throws when hccsMeURL is missing", () => {
   assert.throws(() => createHccsCredentialMiddleware({}), /hccsMeURL is required/);
 });
 
-test("throws when page/app name is missing", () => {
+test("throws when HCCS_PAGE_NAME is missing", () => {
   const previousPage = process.env.HCCS_PAGE_NAME;
-  const previousApp = process.env.HCCS_APP_NAME;
   delete process.env.HCCS_PAGE_NAME;
-  delete process.env.HCCS_APP_NAME;
   try {
     assert.throws(
       () => createHccsCredentialMiddleware({ hccsMeURL: "http://example.test/me" }),
-      /pageName or appName is required/
+      /HCCS_PAGE_NAME is required/
     );
   } finally {
     if (previousPage === undefined) {
@@ -41,18 +39,13 @@ test("throws when page/app name is missing", () => {
     } else {
       process.env.HCCS_PAGE_NAME = previousPage;
     }
-    if (previousApp === undefined) {
-      delete process.env.HCCS_APP_NAME;
-    } else {
-      process.env.HCCS_APP_NAME = previousApp;
-    }
   }
 });
 
 test("returns 401 when authorization header is missing", async () => {
+  process.env.HCCS_PAGE_NAME = "admin";
   const middleware = createHccsCredentialMiddleware({
     hccsMeURL: "http://example.test/me",
-    pageName: "admin",
   });
   const { res, result } = createResponseRecorder();
 
@@ -65,6 +58,7 @@ test("returns 401 when authorization header is missing", async () => {
 });
 
 test("calls next when credential is valid", async () => {
+  process.env.HCCS_PAGE_NAME = "admin";
   const originalFetch = global.fetch;
   const calls = [];
   global.fetch = async (url) => {
@@ -75,7 +69,6 @@ test("calls next when credential is valid", async () => {
   try {
     const middleware = createHccsCredentialMiddleware({
       hccsMeURL: "http://example.test/api/auth/me",
-      pageName: "admin",
     });
     const { res, result } = createResponseRecorder();
     let nextCalled = false;
@@ -99,6 +92,7 @@ test("calls next when credential is valid", async () => {
 });
 
 test("returns 401 for invalid credential status from HCCS", async () => {
+  process.env.HCCS_PAGE_NAME = "admin";
   const originalFetch = global.fetch;
   let callCount = 0;
   global.fetch = async () => {
@@ -109,7 +103,6 @@ test("returns 401 for invalid credential status from HCCS", async () => {
   try {
     const middleware = createHccsCredentialMiddleware({
       hccsMeURL: "http://example.test/me",
-      pageName: "admin",
     });
     const { res, result } = createResponseRecorder();
 
@@ -130,13 +123,13 @@ test("returns 401 for invalid credential status from HCCS", async () => {
 });
 
 test("returns 502 for non-2xx HCCS response", async () => {
+  process.env.HCCS_PAGE_NAME = "admin";
   const originalFetch = global.fetch;
   global.fetch = async () => new Response("error", { status: 500 });
 
   try {
     const middleware = createHccsCredentialMiddleware({
       hccsMeURL: "http://example.test/me",
-      pageName: "admin",
     });
     const { res, result } = createResponseRecorder();
 
@@ -156,6 +149,7 @@ test("returns 502 for non-2xx HCCS response", async () => {
 });
 
 test("returns 403 when page access is denied", async () => {
+  process.env.HCCS_PAGE_NAME = "admin";
   const originalFetch = global.fetch;
   let callCount = 0;
   global.fetch = async (_url) => {
@@ -169,7 +163,6 @@ test("returns 403 when page access is denied", async () => {
   try {
     const middleware = createHccsCredentialMiddleware({
       hccsMeURL: "http://example.test/api/auth/me",
-      pageName: "admin",
     });
     const { res, result } = createResponseRecorder();
 
