@@ -1,5 +1,7 @@
 const { createHccsCredentialMiddleware } = require("../index");
 
+process.env.HCCS_PAGE_NAME = "admin";
+
 const middleware = createHccsCredentialMiddleware({
   hccsMeURL: "http://mock-hccs:8080/api/auth/me",
   timeoutMs: 3000,
